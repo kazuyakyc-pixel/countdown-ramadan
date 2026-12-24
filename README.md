@@ -20,3 +20,5 @@ Kiraan detik menuju Maghrib malam pertama Ramadan 1448H (Ahad, 7/2/2027) mengiku
 - Teks hadis: sunnah.com. Terjemahan al-Quran: Tafsir Pimpinan Ar-Rahman (Abdullah Basmeih).
 
 App: `index.html`. Gambar pratonton pautan: `og.jpg`. Pautan pendek SPEM: `spem/`. Tiada pelayan dan tiada pengumpulan data.
+
+Alamat utama: https://menujuramadan.pages.dev/ (Cloudflare Pages, memaparkan kandungan GitHub Pages repo ini).
