@@ -93,7 +93,7 @@ dialog img{display:block;max-width:100%;max-height:62vh;margin:10px auto;border-
 
 <fieldset>
 <label class="l" for="nama">Nama pada poster (pilihan)</label>
-<input type="text" id="nama" maxlength="40" placeholder="Contoh: Keluarga Ahmad, Masjid Al-Hidayah" autocomplete="off">
+<input type="text" id="nama" maxlength="80" placeholder="Contoh: Keluarga Ahmad, Masjid Al-Hidayah" autocomplete="off">
 </fieldset>
 
 <div class="row2">
@@ -284,12 +284,13 @@ function menara(g, x, base, w, h, col, T){
  g.beginPath(); kubah(g, x, base-h, w*1.2, w*1.9); g.fill();
  g.fillRect(x-1.5, base-h-w*2.6, 3, w*.8);
 }
+const pita = (W, H) => H * (H/W > 1.6 ? .105 : H/W > 1.15 ? .13 : .15);
 const skala = (W, H) => (W/1080) * (H/W > 1.6 ? .85 : H/W > 1.15 ? .6 : .46);
 function siluet(g, W, H, T){
  const u = skala(W, H), r = rng(7);
  // far layer
  g.fillStyle = T.far;
- const fy = H - H*.085 - 200*u;
+ const fy = H - pita(W, H) - 200*u;
  g.fillRect(0, fy, W, H-fy);
  for (let x = -40; x < W+40; x += 70*u + r()*60*u){
   const w = (60 + r()*90)*u, h = (40 + r()*80)*u;
@@ -299,7 +300,7 @@ function siluet(g, W, H, T){
  }
  // near layer: main mosque
  g.fillStyle = T.near;
- const ny = H - H*.085, mid = W/2;
+ const ny = H - pita(W, H), mid = W/2;
  g.fillRect(0, ny, W, H-ny);
  g.fillRect(mid-300*u, ny-120*u, 600*u, 120*u);
  g.beginPath(); kubah(g, mid, ny-118*u, 300*u, 280*u); g.fill();
@@ -393,7 +394,7 @@ function lukis(){
  if (key !== bgKey || !bgCache){ bgCache = latar(W, H, T); bgKey = key; }
  const g = cx; g.drawImage(bgCache, 0, 0);
  let k = st.fmt === "916" ? 1 : st.fmt === "45" ? .8 : .7;
- const atas = H*(H/W < 1.3 ? .05 : .06), bawah = H - H*.085 - 465*skala(W, H) - 18*(W/1080);
+ const atas = H*(H/W < 1.3 ? .05 : .06), bawah = H - pita(W, H) - 465*skala(W, H) - 18*(W/1080);
  for (let cuba = 0; cuba < 12; cuba++){
  var z = zonOf(st.zon), c = kira();
  const maxW = W*.8;
@@ -444,11 +445,18 @@ function lukis(){
  let y = atas + Math.max(0, (bawah - atas - jum)/2);
  for (const b of blok){ b.f(y); y += b.h; }
  // foot on mosque band
- const fy = H - H*.085;
- g.fillStyle = "#F7F1E3";
- if (st.nama.trim()){ g.font = "700 " + Math.round(34*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText(st.nama.trim(), W/2, fy + (H - fy)*.5); }
- g.fillStyle = "rgba(247,241,227,.62)"; g.font = "400 " + Math.round(20*k) + "px 'Plus Jakarta Sans', sans-serif";
- g.fillText("1 Ramadan 1448H dijangka 8/2/2027, tertakluk pengisytiharan rasmi", W/2, fy + (H - fy)*(st.nama.trim() ? .82 : .6));
+ const bh = pita(W, H), fy = H - bh, uw = W/1080, nama = st.nama.trim();
+ const dy = H - bh*.13;
+ g.fillStyle = "rgba(247,241,227,.66)"; g.font = "400 " + Math.round(21*uw) + "px 'Plus Jakarta Sans', sans-serif";
+ g.fillText("1 Ramadan 1448H dijangka 8/2/2027, tertakluk pengisytiharan rasmi", W/2, dy);
+ if (nama){
+  const besar = st.fmt === "916" ? 56 : st.fmt === "45" ? 48 : 44;
+  const nn = muat(g, nama, "800 #px 'Plus Jakarta Sans', sans-serif", Math.round(besar*uw), Math.round(26*uw), W*.88, 2) || {s: Math.round(26*uw), b: balut(g, nama, W*.88).slice(0, 2)};
+  const lh = nn.s*1.2, ruang = dy - 21*uw*1.4 - fy, tinggi = nn.b.length*lh;
+  let y0 = fy + (ruang - tinggi)/2 + nn.s*.9;
+  g.fillStyle = "#F7F1E3"; g.font = "800 " + nn.s + "px 'Plus Jakarta Sans', sans-serif";
+  nn.b.forEach((b, i) => g.fillText(b, W/2, y0 + i*lh));
+ }
 }
 
 // ---------- UI ----------
