@@ -464,6 +464,7 @@ function waText(){
  let s = c.mod === "kira" ? c.d + " hari lagi menuju Ramadan 1448H. Tarawih pertama dijangka malam Ahad, 7/2/2027 (Maghrib " + masa12(z[2]) + ", " + pendek(z) + ")." : "Ramadan Kareem 1448H.";
  const q = Q[qIdx()]; s += "\n\n“" + q.t + "” (" + q.s + ")";
  if (st.nama.trim()) s += "\n\n— " + st.nama.trim();
+ if (/^https?:/.test(location.href) && !terbingkai) s += "\n\nBuat poster countdown anda sendiri: " + location.origin + location.pathname;
  return s;
 }
 function tick(){
