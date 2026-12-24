@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Countdown Ramadan 1448H</title>
 <meta name="claude:search" content="Kiraan detik menuju Ramadan 1448H mengikut waktu Maghrib zon solat JAKIM di Malaysia. Pengguna pilih zon, taip nama, pilih tema dan saiz, kemudian muat turun poster countdown sebagai gambar PNG atau kongsi ke WhatsApp. Ada peringatan ayat al-Quran dan hadis sahih harian serta senarai semak persiapan Ramadan. Gaya poster malam dengan bulan sabit, pelita dan siluet masjid.">
+<meta name="description" content="Kiraan detik ke tarawih pertama ikut zon solat JAKIM. Letak nama dan logo anda, kemudian kongsi poster di WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ms_MY">
+<meta property="og:title" content="Countdown Ramadan 1448H">
+<meta property="og:description" content="Buat poster kiraan hari ke Ramadan dengan nama masjid, sekolah atau keluarga anda.">
+<meta property="og:url" content="https://kazuyakyc-pixel.github.io/countdown-ramadan/">
+<meta property="og:image" content="https://kazuyakyc-pixel.github.io/countdown-ramadan/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Serif+Display&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -95,6 +106,13 @@ dialog img{display:block;max-width:100%;max-height:62vh;margin:10px auto;border-
 <fieldset>
 <label class="l" for="nama">Nama pada poster (pilihan)</label>
 <input type="text" id="nama" maxlength="80" placeholder="Contoh: Keluarga Ahmad, Masjid Al-Hidayah" autocomplete="off">
+</fieldset>
+
+<fieldset>
+<label class="l" for="logo">Logo pada poster (pilihan)</label>
+<input type="file" id="logo" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="seg"><button type="button" id="logoP">Pilih logo</button><button type="button" id="logoB" hidden>Buang logo</button></div>
+<p class="note" style="margin:8px 0 0" id="logoN">Logo disimpan dalam peranti anda sahaja dan tidak dihantar ke mana-mana.</p>
 </fieldset>
 
 <div class="row2">
@@ -223,6 +241,13 @@ const st = {zon:"PLS01",nama:"",fmt:"916",tema:"malam",qOff:0};
 let done = {};
 try { Object.assign(st, JSON.parse(localStorage.getItem("ramadan1448-pref")||"{}")); done = JSON.parse(localStorage.getItem("ramadan1448-cl")||"{}"); } catch(e) {}
 st.qOff = 0;
+{ // pautan siap isi: ?nama=...&zon=PRK02&tema=zamrud&saiz=45
+ const p = new URLSearchParams(location.search), z = (p.get("zon") || "").toUpperCase();
+ if (p.get("nama")) st.nama = p.get("nama").slice(0, 80);
+ if (ZON.some(x => x[0] === z)) st.zon = z;
+ if (["malam","zamrud","fajar"].includes(p.get("tema"))) st.tema = p.get("tema");
+ if (["916","45","11"].includes(p.get("saiz"))) st.fmt = p.get("saiz");
+}
 const simpan = () => { try { localStorage.setItem("ramadan1448-pref", JSON.stringify({zon:st.zon,nama:st.nama,fmt:st.fmt,tema:st.tema})); } catch(e) {} };
 
 const zonOf = c => ZON.find(z => z[0]===c) || ZON.find(z => z[0]==="PLS01");
@@ -397,6 +422,26 @@ function kira(){
  return {mod: hari <= 30 ? "ramadan" : "lepas", hari};
 }
 
+let logo = null; // {img, bulat}
+function pasangLogo(data){
+ return new Promise((ok, gagal) => { const im = new Image(); im.onerror = gagal; im.onload = () => {
+  const m = Math.min(1, 480/Math.max(im.naturalWidth, im.naturalHeight)), o = document.createElement("canvas");
+  o.width = Math.max(1, Math.round(im.naturalWidth*m)); o.height = Math.max(1, Math.round(im.naturalHeight*m));
+  const q = o.getContext("2d"); q.drawImage(im, 0, 0, o.width, o.height);
+  const kosong = [[1,1],[o.width-2,1],[1,o.height-2],[o.width-2,o.height-2]].every(([x, y]) => { const p = q.getImageData(Math.max(0,x), Math.max(0,y), 1, 1).data; return p[3] < 20 || Math.min(p[0], p[1], p[2]) > 235; });
+  const nisbah = o.width/o.height;
+  logo = {img:o, bulat: kosong && nisbah > .8 && nisbah < 1.25}; ok(o);
+ }; im.src = data; });
+}
+function lukisLogo(g, x, y, D, T){
+ const w = logo.img.width, h = logo.img.height;
+ g.save(); g.fillStyle = "#fff"; g.beginPath();
+ let bw = D, m;
+ if (logo.bulat){ m = D*.94/Math.max(w, h); g.arc(x, y + D/2, D/2, 0, 7); }
+ else { const pad = D*.1; m = Math.min((D - pad*2)/h, (D*2.6 - pad*2)/w); bw = Math.max(D*.8, w*m + pad*2); g.roundRect(x - bw/2, y, bw, D, D*.16); }
+ g.fill(); g.clip(); g.imageSmoothingQuality = "high";
+ g.drawImage(logo.img, x - w*m/2, y + D/2 - h*m/2, w*m, h*m); g.restore();
+}
 function lukis(){
  const [W, H] = FMT[st.fmt], T = TEMA[st.tema], u = W/1080;
  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
@@ -410,6 +455,7 @@ function lukis(){
  const maxW = W*.8;
  g.textAlign = "center"; g.textBaseline = "alphabetic";
  var blok = [];
+ if (logo) blok.push({h:172*k, f:y => lukisLogo(g, W/2, y, 160*k, T)});
  blok.push({h:140*k, f:y => { g.fillStyle = T.acc; g.font = "700 " + Math.round(120*k) + "px Amiri, serif"; g.fillText("رمضان", W/2, y + 112*k); }});
  const cip = {h:92*k, f:y => {
   const s = "Hari ini: " + tarikhIni(); g.font = "700 " + Math.round(36*k) + "px 'Plus Jakarta Sans', sans-serif";
@@ -533,6 +579,17 @@ $("wa").addEventListener("click", async e => {
 });
 $("zon").addEventListener("change", e => { st.zon = e.target.value; simpan(); tick(); });
 $("nama").addEventListener("input", e => { st.nama = e.target.value; simpan(); tick(); });
+const uiLogo = () => { $("logoB").hidden = !logo; $("logoP").textContent = logo ? "Tukar logo" : "Pilih logo"; };
+$("logoP").addEventListener("click", () => $("logo").click());
+$("logo").addEventListener("change", async e => {
+ const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+ const url = URL.createObjectURL(f);
+ try { const o = await pasangLogo(url); try { localStorage.setItem("ramadan1448-logo", o.toDataURL("image/png")); } catch(x) {} msg("Logo dimasukkan ke dalam poster."); }
+ catch(x){ msg("Fail logo tidak dapat dibaca. Cuba gambar PNG atau JPG."); }
+ URL.revokeObjectURL(url); uiLogo(); tick();
+});
+$("logoB").addEventListener("click", () => { logo = null; try { localStorage.removeItem("ramadan1448-logo"); } catch(x) {} uiLogo(); tick(); });
+try { const d = localStorage.getItem("ramadan1448-logo"); if (d) pasangLogo(d).then(() => { uiLogo(); tick(); }).catch(() => {}); } catch(x) {}
 $("fmt").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.fmt = b.dataset.v; simpan(); tema(); tick(); });
 $("tema").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.tema = b.dataset.v; simpan(); tema(); tick(); });
 $("qp").addEventListener("click", () => { st.qOff--; tunjukQ(); tick(); });

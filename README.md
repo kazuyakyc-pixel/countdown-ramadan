@@ -10,6 +10,8 @@ Kiraan detik menuju Maghrib malam pertama Ramadan 1448H (Ahad, 7/2/2027) mengiku
 - Peringatan harian: ayat al-Quran dan hadis sahih, bersama sumber
 - Senarai semak persiapan Ramadan (disimpan dalam pelayar)
 - Kongsi ke WhatsApp
+- Logo sendiri pada poster (disimpan dalam peranti pengguna sahaja)
+- Pautan siap isi: `?nama=Nama+Anda&zon=PRK02&tema=zamrud&saiz=45`
 
 ## Sumber dan catatan
 
@@ -17,4 +19,4 @@ Kiraan detik menuju Maghrib malam pertama Ramadan 1448H (Ahad, 7/2/2027) mengiku
 - Waktu Maghrib diambil daripada jadual e-Solat JAKIM bagi 7/2/2026, kerana jadual 2027 belum diterbitkan (perbezaan biasanya kurang 1 minit).
 - Teks hadis: sunnah.com. Terjemahan al-Quran: Tafsir Pimpinan Ar-Rahman (Abdullah Basmeih).
 
-Satu fail sahaja: `index.html`. Tiada pelayan dan tiada pengumpulan data.
+App: `index.html`. Gambar pratonton pautan: `og.jpg`. Pautan pendek SPEM: `spem/`. Tiada pelayan dan tiada pengumpulan data.
