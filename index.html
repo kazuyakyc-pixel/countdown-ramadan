@@ -23,6 +23,7 @@ p{margin:0 0 12px}
 .stage{position:sticky;top:16px;display:flex;justify-content:center}
 #poster{display:block;width:auto;max-width:100%;max-height:calc(100vh - 40px);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);background:var(--bg2)}
 .clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 8px}
+.clock[hidden]{display:none}
 .clock div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
 .clock b{display:block;font:400 clamp(34px,5vw,54px)/1 "DM Serif Display",Georgia,serif;color:var(--acc);font-variant-numeric:tabular-nums}
 .clock span{font-size:14px;color:var(--soft)}
@@ -242,7 +243,10 @@ const pad = n => String(n).padStart(2,"0");
 }
 
 // quote of the day
-const hariIni = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); };
+const HARI = ["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
+const hariIni = () => Math.floor((Date.now() + 288e5)/864e5); // hari kalendar Malaysia (GMT+8)
+const hariLagi = () => Date.UTC(2027,1,7)/864e5 - hariIni();
+const tarikhIni = () => { const d = new Date(hariIni()*864e5); return HARI[d.getUTCDay()] + ", " + d.getUTCDate() + " " + BULAN[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
 const qIdx = () => ((hariIni() + st.qOff) % Q.length + Q.length) % Q.length;
 function tunjukQ(){
  const q = Q[qIdx()];
@@ -359,7 +363,7 @@ function latar(W, H, T){
  for (let y = 0; y < H*.8; y += step) for (let x = (y/step%2)*step/2; x < W+step; x += step){
   for (const rot of [0, Math.PI/4]){ g.beginPath(); for (let i = 0; i < 4; i++){ const a = rot + i*Math.PI/2; const px = x + Math.cos(a)*step*.32, py = y + Math.sin(a)*step*.32; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.stroke(); }
  }
- if (T.star){ for (let i = 0; i < 160; i++){ const x = r()*W, y = r()*H*.7, s = r()*2.4+0.6; g.fillStyle = "rgba(255,255,255," + (0.25 + r()*0.6)*T.star + ")"; g.beginPath(); g.arc(x, y, s*u, 0, 7); g.fill(); } }
+ if (T.star){ for (let i = 0; i < 160; i++){ const x = r()*W, y = r()*H*.7, s = r()*2.4+0.6, a = (0.25 + r()*0.6)*T.star; if (x > W*.08 && x < W*.92 && y > H*.08) continue; g.fillStyle = "rgba(255,255,255," + a + ")"; g.beginPath(); g.arc(x, y, s*u, 0, 7); g.fill(); } }
  const short = H/W < 1.3;
  bulanSabit(g, W*.8, H*(short ? .13 : .11), 92*u, T);
  const L = short ? .55 : 1;
@@ -380,6 +384,12 @@ function muat(g, teks, font, sz, min, maks, maxB){
  return null;
 }
 
+function seimbang(g, b){
+ if (b.length !== 2) return b;
+ const kata = b.join(" ").split(" "); let best = b, lebar = Infinity;
+ for (let i = 1; i < kata.length; i++){ const c = [kata.slice(0, i).join(" "), kata.slice(i).join(" ")], w = Math.max(...c.map(x => g.measureText(x).width)); if (w < lebar){ lebar = w; best = c; } }
+ return best;
+}
 function kira(){
  const now = Date.now(), t = target(), ms = t - now;
  if (ms > 0){ const d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4), s = Math.floor(ms%6e4/1e3); return {mod:"kira", d, h, m, s}; }
@@ -401,21 +411,29 @@ function lukis(){
  g.textAlign = "center"; g.textBaseline = "alphabetic";
  var blok = [];
  blok.push({h:140*k, f:y => { g.fillStyle = T.acc; g.font = "700 " + Math.round(120*k) + "px Amiri, serif"; g.fillText("رمضان", W/2, y + 112*k); }});
+ const cip = {h:92*k, f:y => {
+  const s = "Hari ini: " + tarikhIni(); g.font = "700 " + Math.round(36*k) + "px 'Plus Jakarta Sans', sans-serif";
+  const w = g.measureText(s).width + 64*k, hh = 68*k, x0 = W/2 - w/2, y0 = y + 6*k;
+  g.fillStyle = T.star ? "rgba(255,255,255,.13)" : "rgba(78,36,66,.1)"; g.beginPath(); g.roundRect(x0, y0, w, hh, hh/2); g.fill();
+  g.fillStyle = T.ink; g.fillText(s, W/2, y0 + hh*.67);
+ }};
  if (c.mod === "kira"){
   blok.push({h:62*k, f:y => { g.fillStyle = T.soft; g.font = "600 " + Math.round(40*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText("Menuju Ramadan 1448H", W/2, y + 44*k); }});
-  const ns = (c.d > 99 ? 280 : 340)*k;
-  blok.push({h:ns*.86, f:y => { g.fillStyle = T.ink; g.font = Math.round(ns) + "px 'DM Serif Display', serif"; g.fillText(String(c.d), W/2, y + ns*.78); }});
-  blok.push({h:84*k, f:y => { g.fillStyle = T.acc; g.font = "700 " + Math.round(60*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText("hari lagi", W/2, y + 60*k); }});
-  blok.push({h:84*k, f:y => {
-   const s = c.h + " jam  ·  " + c.m + " minit"; g.font = "600 " + Math.round(36*k) + "px 'Plus Jakarta Sans', sans-serif";
-   const w = g.measureText(s).width + 60*k, hh = 62*k, x0 = W/2 - w/2, y0 = y + 6*k;
-   g.fillStyle = T.star ? "rgba(255,255,255,.1)" : "rgba(78,36,66,.08)"; g.beginPath(); g.roundRect(x0, y0, w, hh, hh/2); g.fill();
-   g.fillStyle = T.ink; g.fillText(s, W/2, y0 + hh*.66);
-  }});
+  const hl = hariLagi();
+  if (hl > 0){
+   const ns = (hl > 99 ? 280 : 340)*k;
+   blok.push({h:ns*.86, f:y => { g.fillStyle = T.ink; g.font = Math.round(ns) + "px 'DM Serif Display', serif"; g.fillText(String(hl), W/2, y + ns*.78); }});
+   blok.push({h:84*k, f:y => { g.fillStyle = T.acc; g.font = "700 " + Math.round(60*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText("hari lagi", W/2, y + 60*k); }});
+  } else {
+   blok.push({h:230*k, f:y => { g.fillStyle = T.ink; g.font = Math.round(146*k) + "px 'DM Serif Display', serif"; g.fillText("Malam ini", W/2, y + 175*k); }});
+   blok.push({h:84*k, f:y => { g.fillStyle = T.acc; g.font = "700 " + Math.round(56*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText("tarawih pertama", W/2, y + 58*k); }});
+  }
+  blok.push(cip);
  } else if (c.mod === "ramadan"){
-  blok.push({h:70*k, f:y => { g.fillStyle = T.soft; g.font = "600 " + Math.round(44*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText("Ramadan Kareem 1448H", W/2, y + 50*k); }});
+  blok.push({h:70*k, f:y => { g.fillStyle = T.soft; g.font = "600 " + Math.round(44*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText("Ramadan Kareem", W/2, y + 50*k); }});
   blok.push({h:300*k, f:y => { g.fillStyle = T.ink; g.font = Math.round(320*k) + "px 'DM Serif Display', serif"; g.fillText(String(c.hari), W/2, y + 270*k); }});
-  blok.push({h:84*k, f:y => { g.fillStyle = T.acc; g.font = "700 " + Math.round(58*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText("hari Ramadan", W/2, y + 60*k); }});
+  blok.push({h:84*k, f:y => { g.fillStyle = T.acc; g.font = "700 " + Math.round(58*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText("Ramadan 1448H", W/2, y + 60*k); }});
+  blok.push(cip);
  } else {
   blok.push({h:160*k, f:y => { g.fillStyle = T.ink; g.font = Math.round(76*k) + "px 'DM Serif Display', serif"; g.fillText("Semoga Ramadan", W/2, y + 70*k); g.fillText("diterima Allah", W/2, y + 150*k); }});
  }
@@ -427,15 +445,15 @@ function lukis(){
  if (qq){
   const lh = qq.s*1.42;
   blok.push({h:qq.b.length*lh + 10*k, f:y => { g.fillStyle = T.ink; g.font = "italic 400 " + qq.s + "px 'Plus Jakarta Sans', sans-serif"; qq.b.forEach((b, i) => g.fillText(b, W/2, y + qq.s + i*lh)); }});
-  blok.push({h:52*k, f:y => { g.fillStyle = T.acc; g.font = "600 " + Math.round(26*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText(q.s, W/2, y + 34*k); }});
+  blok.push({h:52*k, f:y => { g.fillStyle = T.acc; g.font = "600 " + Math.round(30*k) + "px 'Plus Jakarta Sans', sans-serif"; g.fillText(q.s, W/2, y + 36*k); }});
  }
  if (c.mod === "kira"){
   blok.push({h:24*k, f:()=>{}});
-  blok.push({h:100*k, f:y => {
-   g.fillStyle = T.soft; g.font = "600 " + Math.round(28*k) + "px 'Plus Jakarta Sans', sans-serif";
-   g.fillText("Tarawih pertama: Ahad, 7 Februari 2027", W/2, y + 32*k);
-   g.font = "400 " + Math.round(26*k) + "px 'Plus Jakarta Sans', sans-serif";
-   g.fillText("Maghrib " + masa12(z[2]) + " · " + pendek(z), W/2, y + 76*k);
+  blok.push({h:110*k, f:y => {
+   g.fillStyle = T.ink; g.font = "700 " + Math.round(38*k) + "px 'Plus Jakarta Sans', sans-serif";
+   g.fillText("Tarawih pertama: Ahad, 7 Februari 2027", W/2, y + 38*k);
+   g.fillStyle = T.soft; g.font = "600 " + Math.round(32*k) + "px 'Plus Jakarta Sans', sans-serif";
+   g.fillText("Maghrib " + masa12(z[2]) + " · " + pendek(z), W/2, y + 88*k);
   }});
  }
  var jum = blok.reduce((a, b) => a + b.h, 0);
@@ -455,7 +473,7 @@ function lukis(){
   const lh = nn.s*1.2, ruang = dy - 21*uw*1.4 - fy, tinggi = nn.b.length*lh;
   let y0 = fy + (ruang - tinggi)/2 + nn.s*.9;
   g.fillStyle = "#F7F1E3"; g.font = "800 " + nn.s + "px 'Plus Jakarta Sans', sans-serif";
-  nn.b.forEach((b, i) => g.fillText(b, W/2, y0 + i*lh));
+  seimbang(g, nn.b).forEach((b, i) => g.fillText(b, W/2, y0 + i*lh));
  }
 }
 
@@ -469,7 +487,8 @@ function tema(){
 }
 function waText(){
  const c = kira(), z = zonOf(st.zon);
- let s = c.mod === "kira" ? c.d + " hari lagi menuju Ramadan 1448H. Tarawih pertama dijangka malam Ahad, 7/2/2027 (Maghrib " + masa12(z[2]) + ", " + pendek(z) + ")." : "Ramadan Kareem 1448H.";
+ const hl = hariLagi();
+ let s = tarikhIni() + "\n" + (c.mod === "kira" ? (hl > 0 ? hl + " hari lagi menuju Ramadan 1448H. " : "Malam ini tarawih pertama Ramadan 1448H. ") + "Tarawih pertama dijangka pada Ahad malam, 7/2/2027 (Maghrib " + masa12(z[2]) + ", " + pendek(z) + ")." : c.mod === "ramadan" ? c.hari + " Ramadan 1448H. Ramadan Kareem." : "Semoga amalan Ramadan kita diterima Allah.");
  const q = Q[qIdx()]; s += "\n\n“" + q.t + "” (" + q.s + ")";
  if (st.nama.trim()) s += "\n\n— " + st.nama.trim();
  if (/^https?:/.test(location.href) && !terbingkai) s += "\n\nBuat poster countdown anda sendiri: " + location.origin + location.pathname;
@@ -478,7 +497,7 @@ function waText(){
 function tick(){
  const c = kira(), z = zonOf(st.zon);
  if (c.mod === "kira"){ $("cD").textContent = c.d; $("cH").textContent = pad(c.h); $("cM").textContent = pad(c.m); $("cS").textContent = pad(c.s); }
- else { $("cD").textContent = c.mod === "ramadan" ? c.hari : "—"; $("cH").textContent = $("cM").textContent = $("cS").textContent = "00"; }
+ else { document.querySelector(".clock").hidden = true; $("tgt").textContent = c.mod === "ramadan" ? "Hari ini " + c.hari + " Ramadan 1448H (zon " + z[0] + ")." : "Ramadan 1448H telah berakhir. Semoga amalan kita diterima Allah."; $("wa").href = "https://wa.me/?text=" + encodeURIComponent(waText()); lukis(); return; }
  $("tgt").innerHTML = "";
  const b = document.createElement("strong"); b.textContent = "Maghrib " + masa12(z[2]) + ", Ahad 7 Februari 2027";
  $("tgt").append("Sasaran: ", b, " · zon " + z[0] + " (" + pendek(z) + ").");
