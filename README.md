@@ -5,7 +5,7 @@ Kiraan detik menuju Maghrib malam pertama Ramadan 1448H (Ahad, 7/2/2027) mengiku
 ## Ciri
 
 - Kiraan detik langsung (hari, jam, minit, saat) ikut waktu Malaysia (GMT+8)
-- Poster boleh dimuat turun sebagai PNG: saiz 9:16, 4:5 dan 1:1; tema Malam, Zamrud dan Fajar
+- Poster boleh dimuat turun sebagai PNG: saiz 9:16, 4:5 dan 1:1; tema Diraja (asal), Malam, Zamrud, Maroon, Firus dan Fajar
 - Peringatan harian: ayat al-Quran dan hadis sahih, bersama sumber
 - Senarai semak persiapan Ramadan (disimpan dalam pelayar)
 - Kongsi ke WhatsApp

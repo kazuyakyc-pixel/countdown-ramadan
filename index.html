@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Serif+Display&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0B1533;--bg2:#141f47;--ink:#F7F1E3;--soft:#C9CCE8;--acc:#F0C75E;--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.06)}
+:root{color-scheme:dark;--bg:#0A0445;--bg2:#130C5C;--ink:#FFFBEA;--soft:#D3D2F7;--acc:#FFDF3D;--line:rgba(255,255,255,.15);--card:rgba(255,255,255,.07)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;transition:background .3s}
@@ -55,9 +55,11 @@ select,input[type=text]{width:100%;font:16px "Plus Jakarta Sans",sans-serif;colo
 select option,select optgroup{color:#111;background:#fff}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{flex:1 1 0;min-height:46px;font:600 15px "Plus Jakarta Sans",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+#tema{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#tema button{padding:8px 4px;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid rgba(255,255,255,.4)}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 20px;border-radius:14px;font:700 16px "Plus Jakarta Sans",sans-serif;cursor:pointer;text-decoration:none;border:0;flex:1 1 200px}
 .btn.main{background:var(--acc);color:var(--bg)}
@@ -89,7 +91,7 @@ dialog{border:0;border-radius:18px;padding:18px;background:var(--bg2);color:var(
 dialog::backdrop{background:rgba(0,0,0,.7)}
 dialog img{display:block;max-width:100%;max-height:62vh;margin:10px auto;border-radius:10px}
 @media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.stage{position:static}#poster{max-height:72vh}.hero .stage{order:2}}
-@media(max-width:560px){.row2{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:560px),(min-width:800px) and (max-width:1200px){.row2{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -125,8 +127,11 @@ dialog img{display:block;max-width:100%;max-height:62vh;margin:10px auto;border-
 <fieldset>
 <legend>Tema</legend>
 <div class="seg" id="tema">
-<button type="button" data-v="malam" aria-pressed="true"><i class="sw" style="background:#1D2A63"></i>Malam</button>
+<button type="button" data-v="diraja" aria-pressed="true"><i class="sw" style="background:linear-gradient(135deg,#17117A 50%,#FFDF3D 50%)"></i>Diraja</button>
+<button type="button" data-v="malam" aria-pressed="false"><i class="sw" style="background:#1D2A63"></i>Malam</button>
 <button type="button" data-v="zamrud" aria-pressed="false"><i class="sw" style="background:#0A4A3F"></i>Zamrud</button>
+<button type="button" data-v="maroon" aria-pressed="false"><i class="sw" style="background:#7A1A30"></i>Maroon</button>
+<button type="button" data-v="firus" aria-pressed="false"><i class="sw" style="background:#7CCBCB"></i>Firus</button>
 <button type="button" data-v="fajar" aria-pressed="false"><i class="sw" style="background:#F6C6A8"></i>Fajar</button>
 </div>
 </fieldset>
@@ -229,22 +234,26 @@ const CL = [
 ];
 
 const TEMA = {
+ diraja:{sky:["#07003C","#17117A","#3B36B4"],ink:"#FFFBEA",soft:"#D3D2F7",acc:"#FFDF3D",far:"#2A249A",near:"#05002A",glow:"255,223,61",moon:"#FFE45C",star:.9,bg:"#0A0445",bg2:"#130C5C",card:"rgba(255,255,255,.07)",line:"rgba(255,255,255,.15)",scheme:"dark"},
+ maroon:{sky:["#2A0510","#5C1024","#8A2A3C"],ink:"#FBF1E4",soft:"#F0CDC9",acc:"#F0C873",far:"#741D30",near:"#1E030B",glow:"240,200,115",moon:"#F4DA9A",star:.8,bg:"#310713",bg2:"#430C1C",card:"rgba(255,255,255,.07)",line:"rgba(255,255,255,.15)",scheme:"dark"},
+ firus:{sky:["#EFFAF9","#CDEEEC","#93D4D3"],ink:"#0C353D",soft:"#2B5960",acc:"#0A626C",far:"#6CBBBC",near:"#0D434D",glow:"233,162,59",moon:"#E9A23B",star:0,dk:"13,67,77",bg:"#EFFAF9",bg2:"#DCF2F0",card:"rgba(12,53,61,.05)",line:"rgba(12,53,61,.18)",scheme:"light"},
  malam:{sky:["#0A1330","#1B2860","#3B3F88"],ink:"#F7F1E3",soft:"#C9CCE8",acc:"#F0C75E",far:"#2C3474",near:"#090F27",glow:"240,199,94",moon:"#F6D98A",star:1,bg:"#0B1533",bg2:"#131D45",card:"rgba(255,255,255,.06)",line:"rgba(255,255,255,.13)",scheme:"dark"},
  zamrud:{sky:["#03211C","#0A4A3F","#16705F"],ink:"#F4F1E6",soft:"#BFDCCF",acc:"#E8C979",far:"#0F5C4D",near:"#021C17",glow:"232,201,121",moon:"#F1DDA0",star:.8,bg:"#05271F",bg2:"#0A3329",card:"rgba(255,255,255,.06)",line:"rgba(255,255,255,.13)",scheme:"dark"},
- fajar:{sky:["#FFF5E8","#FCE0C6","#F4BE9D"],ink:"#3B1F3A",soft:"#7A4E68",acc:"#B4432A",far:"#E7A58C",near:"#4E2442",glow:"233,162,59",moon:"#E9A23B",star:0,bg:"#FFF5E8",bg2:"#FBE7D3",card:"rgba(59,31,58,.05)",line:"rgba(59,31,58,.16)",scheme:"light"}
+ fajar:{sky:["#FFF5E8","#FCE0C6","#F4BE9D"],ink:"#3B1F3A",soft:"#7A4E68",acc:"#B4432A",far:"#E7A58C",near:"#4E2442",glow:"233,162,59",moon:"#E9A23B",star:0,dk:"78,36,66",bg:"#FFF5E8",bg2:"#FBE7D3",card:"rgba(59,31,58,.05)",line:"rgba(59,31,58,.16)",scheme:"light"}
 };
 const FMT = {"916":[1080,1920],"45":[1080,1350],"11":[1080,1080]};
 const BULAN = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
 
 const $ = id => document.getElementById(id);
-const st = {zon:"PRK02",fmt:"916",tema:"malam",qOff:0};
+const st = {zon:"PRK02",fmt:"916",tema:"diraja",qOff:0};
 let done = {};
 try { Object.assign(st, JSON.parse(localStorage.getItem("ramadan1448-pref")||"{}")); done = JSON.parse(localStorage.getItem("ramadan1448-cl")||"{}"); } catch(e) {}
+if (!Object.hasOwn(TEMA, st.tema)) st.tema = "diraja";
 st.qOff = 0;
 { // pautan siap isi: ?zon=PRK02&tema=zamrud&saiz=45
  const p = new URLSearchParams(location.search), z = (p.get("zon") || "").toUpperCase();
  if (ZON.some(x => x[0] === z)) st.zon = z;
- if (["malam","zamrud","fajar"].includes(p.get("tema"))) st.tema = p.get("tema");
+ if (Object.hasOwn(TEMA, p.get("tema"))) st.tema = p.get("tema");
  if (["916","45","11"].includes(p.get("saiz"))) st.fmt = p.get("saiz");
 }
 const simpan = () => { try { localStorage.setItem("ramadan1448-pref", JSON.stringify({zon:st.zon,fmt:st.fmt,tema:st.tema})); } catch(e) {} };
@@ -358,13 +367,13 @@ function bulanSabit(g, x, y, R, T){
  g.drawImage(o, x-c, y-c);
 }
 function pelita(g, x, len, s, T){
- const strCol = T.star ? "rgba(255,255,255,.35)" : "rgba(78,36,66,.45)";
+ const strCol = T.star ? "rgba(255,255,255,.35)" : "rgba(" + T.dk + ",.45)";
  g.strokeStyle = strCol; g.lineWidth = 2*s; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, len); g.stroke();
  const y = len, bw = 66*s, bh = 104*s;
  const gl = g.createRadialGradient(x, y+bh*.55, 4*s, x, y+bh*.55, 150*s);
  gl.addColorStop(0, "rgba(" + T.glow + ",.55)"); gl.addColorStop(1, "rgba(" + T.glow + ",0)");
  g.fillStyle = gl; g.beginPath(); g.arc(x, y+bh*.55, 150*s, 0, 7); g.fill();
- const frame = T.star ? "#2A1E0C" : "#4E2442";
+ const frame = T.star ? "#2A1E0C" : T.near;
  g.fillStyle = frame; g.beginPath(); g.moveTo(x-14*s, y); g.lineTo(x+14*s, y); g.lineTo(x+bw*.42, y+18*s); g.lineTo(x-bw*.42, y+18*s); g.closePath(); g.fill();
  const glass = g.createLinearGradient(x-bw/2, 0, x+bw/2, 0);
  glass.addColorStop(0, "rgba(" + T.glow + ",.75)"); glass.addColorStop(.5, "#FFF1C4"); glass.addColorStop(1, "rgba(" + T.glow + ",.75)");
@@ -381,7 +390,7 @@ function latar(W, H, T){
  sk.addColorStop(0, T.sky[0]); sk.addColorStop(.55, T.sky[1]); sk.addColorStop(1, T.sky[2]);
  g.fillStyle = sk; g.fillRect(0, 0, W, H);
  // geometric pattern
- g.strokeStyle = T.star ? "rgba(255,255,255,.045)" : "rgba(78,36,66,.06)"; g.lineWidth = 1.5;
+ g.strokeStyle = T.star ? "rgba(255,255,255,.045)" : "rgba(" + T.dk + ",.06)"; g.lineWidth = 1.5;
  const step = 120*u;
  for (let y = 0; y < H*.8; y += step) for (let x = (y/step%2)*step/2; x < W+step; x += step){
   for (const rot of [0, Math.PI/4]){ g.beginPath(); for (let i = 0; i < 4; i++){ const a = rot + i*Math.PI/2; const px = x + Math.cos(a)*step*.32, py = y + Math.sin(a)*step*.32; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.stroke(); }
@@ -450,7 +459,7 @@ function lukis(){
  const cip = {h:92*k, f:y => {
   const s = "Hari ini: " + tarikhIni(); g.font = "700 " + Math.round(36*k) + "px 'Plus Jakarta Sans', sans-serif";
   const w = g.measureText(s).width + 64*k, hh = 68*k, x0 = W/2 - w/2, y0 = y + 6*k;
-  g.fillStyle = T.star ? "rgba(255,255,255,.13)" : "rgba(78,36,66,.1)"; g.beginPath(); g.roundRect(x0, y0, w, hh, hh/2); g.fill();
+  g.fillStyle = T.star ? "rgba(255,255,255,.13)" : "rgba(" + T.dk + ",.1)"; g.beginPath(); g.roundRect(x0, y0, w, hh, hh/2); g.fill();
   g.fillStyle = T.ink; g.fillText(s, W/2, y0 + hh*.67);
  }};
  if (c.mod === "kira"){
