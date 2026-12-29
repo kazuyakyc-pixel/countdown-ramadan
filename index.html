@@ -429,6 +429,7 @@ function kira(){
  return {mod: hari <= 30 ? "ramadan" : "lepas", hari};
 }
 
+const PROGRAM = "Skim Pengkaderan Eksekutif Masjid Negeri Perak"; // teks tetap pada poster
 const ORG = {n1:"Jabatan Pengurusan Masjid Raja Permaisuri Bainun", n2:"Universiti Sultan Azlan Shah", url:"menujuramadan.pages.dev"};
 const orgImg = [$("ou"), $("oj")]; // USAS dahulu, kemudian JPMRPB
 function jalur(g, W, H0, S){ // jalur penganjur di kaki poster
@@ -512,6 +513,12 @@ function lukis(){
  const dy = H - bh*.13;
  g.fillStyle = "rgba(247,241,227,.66)"; g.font = "400 " + Math.round(21*uw) + "px 'Plus Jakarta Sans', sans-serif";
  g.fillText("1 Ramadan 1448H dijangka 8/2/2027, tertakluk pengisytiharan rasmi", W/2, dy);
+ const besar = st.fmt === "916" ? 56 : st.fmt === "45" ? 48 : 44;
+ const nn = muat(g, PROGRAM, "800 #px 'Plus Jakarta Sans', sans-serif", Math.round(besar*uw), Math.round(26*uw), W*.88, 2) || {s: Math.round(26*uw), b: balut(g, PROGRAM, W*.88).slice(0, 2)};
+ const lh = nn.s*1.2, ruang = dy - 21*uw*1.4 - fy, tinggi = nn.b.length*lh;
+ let y0 = fy + (ruang - tinggi)/2 + nn.s*.9;
+ g.fillStyle = "#F7F1E3"; g.font = "800 " + nn.s + "px 'Plus Jakarta Sans', sans-serif";
+ seimbang(g, nn.b).forEach((b, i) => g.fillText(b, W/2, y0 + i*lh));
  jalur(g, W, H0, S);
 }
 
@@ -528,7 +535,7 @@ function waText(){
  const hl = hariLagi();
  let s = tarikhIni() + "\n" + (c.mod === "kira" ? (hl > 0 ? hl + " hari lagi menuju Ramadan 1448H. " : "Malam ini tarawih pertama Ramadan 1448H. ") + "Tarawih pertama dijangka pada Ahad malam, 7/2/2027 (Maghrib " + masa12(z[2]) + ", " + pendek(z) + ")." : c.mod === "ramadan" ? c.hari + " Ramadan 1448H. Ramadan Kareem." : "Semoga amalan Ramadan kita diterima Allah.");
  const q = Q[qIdx()]; s += "\n\n“" + q.t + "” (" + q.s + ")";
- s += "\n\nIhsan: " + ORG.n1 + ", " + ORG.n2;
+ s += "\n\n" + PROGRAM + "\nIhsan: " + ORG.n1 + ", " + ORG.n2;
  if (!terbingkai) s += "\n\nMuat turun poster countdown: https://menujuramadan.pages.dev/";
  return s;
 }
